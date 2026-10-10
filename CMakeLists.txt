@@ -53,9 +53,10 @@ else()
     GIT_REPOSITORY "https://github.com/rabbitson87/mlx.git"
     # Branch name (not commit hash) — required because CMake FetchContent
     # uses shallow clone by default and shallow clone cannot resolve a
-    # bare commit hash on GitHub. The lumen-rs-patches branch is pinned
-    # by the lumen-rs maintainer; it is never force-pushed.
-    GIT_TAG lumen-rs-patches)
+    # bare commit hash on GitHub. The branch is pinned by the lumen-rs
+    # maintainer and never force-pushed; a rebase onto a new MLX release
+    # gets a new branch (lumen-rs-patches holds the MLX 0.30 line).
+    GIT_TAG lumen-rs-patches-v0.32)
   FetchContent_MakeAvailable(mlx)
 endif()
 
