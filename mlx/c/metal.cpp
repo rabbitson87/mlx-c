@@ -291,9 +291,8 @@ extern "C" void* _mlx_metal_current_command_buffer() {
   try {
     auto stream = mlx::core::default_stream(
         mlx::core::Device(mlx::core::Device::gpu));
-    auto& device = mlx::core::metal::device(
-        mlx::core::Device(mlx::core::Device::gpu));
-    return static_cast<void*>(device.get_command_buffer(stream.index));
+    return static_cast<void*>(
+        mlx::core::metal::get_command_encoder(stream).get_command_buffer());
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
@@ -304,9 +303,9 @@ extern "C" void* _mlx_metal_default_command_queue() {
   try {
     auto stream = mlx::core::default_stream(
         mlx::core::Device(mlx::core::Device::gpu));
-    auto& device = mlx::core::metal::device(
-        mlx::core::Device(mlx::core::Device::gpu));
-    return static_cast<void*>(device.get_queue(stream));
+    return static_cast<void*>(mlx::core::metal::get_command_encoder(stream)
+                                  .get_command_buffer()
+                                  ->commandQueue());
   } catch (std::exception& e) {
     mlx_error(e.what());
     return nullptr;
