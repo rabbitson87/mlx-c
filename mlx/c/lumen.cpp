@@ -321,15 +321,18 @@ extern "C" int mlx_lumen_sdpa_windowed(
     const auto& v_ref = mlx_array_get_(v);
     auto stream_ref = mlx_stream_get_(s);
 
+    // The C ABI keeps the fork's convention (window_size <= 0 means no
+    // window); upstream MLX uses -1 for "no window" and rejects 0.
     auto out = mlx::core::fast::scaled_dot_product_attention(
         q_ref,
         k_ref,
         v_ref,
         scale,
+        /* window_size = */ window_size > 0 ? window_size : -1,
         /* mask_mode = */ "causal",
         /* mask_arr  = */ std::nullopt,
         /* sinks     = */ std::nullopt,
-        /* window_size = */ window_size,
+        /* force_fused = */ false,
         stream_ref);
     mlx_array_set_(*result, out);
   } catch (std::exception& e) {

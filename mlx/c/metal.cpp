@@ -15,9 +15,36 @@
 #include "mlx/device.h"
 #include "mlx/stream.h"
 
+extern "C" int mlx_metal_get_metallib_path(mlx_string* res) {
+  try {
+    mlx_string_set_(*res, mlx::core::metal::get_metallib_path());
+  } catch (std::exception& e) {
+    mlx_error(e.what());
+    return 1;
+  }
+  return 0;
+}
 extern "C" int mlx_metal_is_available(bool* res) {
   try {
     *res = mlx::core::metal::is_available();
+  } catch (std::exception& e) {
+    mlx_error(e.what());
+    return 1;
+  }
+  return 0;
+}
+extern "C" int mlx_metal_is_nax_available(bool* res) {
+  try {
+    *res = mlx::core::metal::is_nax_available();
+  } catch (std::exception& e) {
+    mlx_error(e.what());
+    return 1;
+  }
+  return 0;
+}
+extern "C" int mlx_metal_set_metallib_path(const char* path) {
+  try {
+    mlx::core::metal::set_metallib_path(std::string(path));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return 1;
@@ -267,7 +294,10 @@ extern "C" int mlx_metal_reset_astype_pair(void) {
 
 extern "C" void* _mlx_metal_allocator_malloc(size_t size_bytes) {
   try {
-    auto buf = mlx::core::allocator::malloc(size_bytes);
+    // Upstream's free function allocator::malloc now returns an owning Data
+    // that frees on destruction; the bridge hands the raw Buffer out, so go
+    // through the Allocator directly and let the caller free it.
+    auto buf = mlx::core::allocator::allocator().malloc(size_bytes);
     return buf.ptr();
   } catch (std::exception& e) {
     mlx_error(e.what());
@@ -281,7 +311,7 @@ extern "C" void _mlx_metal_allocator_free(void* mtl_buffer_ptr) {
       return;
     }
     mlx::core::allocator::Buffer buf(mtl_buffer_ptr);
-    mlx::core::allocator::free(buf);
+    mlx::core::allocator::allocator().free(buf);
   } catch (std::exception& e) {
     mlx_error(e.what());
   }
@@ -326,7 +356,13 @@ extern "C" mlx_array _mlx_array_new_from_metal_buffer(
     mlx::core::Dtype cpp_dtype = mlx_dtype_to_cpp(dtype);
     mlx::core::allocator::Buffer buf(mtl_buffer_ptr);
     return mlx_array_new_(mlx::core::array(
-        buf, std::move(cpp_shape), cpp_dtype, mlx::core::allocator::free));
+        mlx::core::allocator::Data(
+            buf,
+            [](mlx::core::allocator::Buffer b) {
+              mlx::core::allocator::allocator().free(b);
+            }),
+        std::move(cpp_shape),
+        cpp_dtype));
   } catch (std::exception& e) {
     mlx_error(e.what());
     return mlx_array_new_();

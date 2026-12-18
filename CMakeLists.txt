@@ -4,11 +4,11 @@ cmake_minimum_required(VERSION 3.16)
 
 # ----------------------------- Setup -----------------------------
 project(mlx.data LANGUAGES CXX C)
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 
 # ----------------------------- Configuration -----------------------------
 if(NOT MLX_C_VERSION)
-  set(MLX_C_VERSION 0.5.0)
+  set(MLX_C_VERSION 0.8.0)
 endif()
 
 option(BUILD_SHARED_LIBS "Build mlx C as a shared library" OFF)
@@ -55,8 +55,9 @@ else()
     # uses shallow clone by default and shallow clone cannot resolve a
     # bare commit hash on GitHub. The branch is pinned by the lumen-rs
     # maintainer and never force-pushed; a rebase onto a new MLX release
-    # gets a new branch (lumen-rs-patches holds the MLX 0.30 line).
-    GIT_TAG lumen-rs-patches-v0.32)
+    # gets a new branch (lumen-rs-patches holds the MLX 0.30 line,
+    # lumen-rs-patches-v0.32 the 0.32.3 one).
+    GIT_TAG lumen-rs-patches-v0.32.5)
   FetchContent_MakeAvailable(mlx)
 endif()
 
@@ -74,6 +75,7 @@ set(mlxc-src
     ${CMAKE_CURRENT_LIST_DIR}/mlx/c/export.cpp
     ${CMAKE_CURRENT_LIST_DIR}/mlx/c/fast.cpp
     ${CMAKE_CURRENT_LIST_DIR}/mlx/c/fft.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/mlx/c/graph_utils.cpp
     ${CMAKE_CURRENT_LIST_DIR}/mlx/c/io.cpp
     ${CMAKE_CURRENT_LIST_DIR}/mlx/c/io_types.cpp
     ${CMAKE_CURRENT_LIST_DIR}/mlx/c/linalg.cpp
